@@ -24,7 +24,7 @@ type UseStandardFormOptions<
   TParsed,
 > = {
   defaultValues: TValues
-  schema: z.ZodType<TParsed, z.ZodTypeDef, TValues>
+  schema: z.ZodType<TParsed, TValues>
   onSubmit: (props: {
     applyActionResult: (result: StandardActionResult | null) => boolean
     formApi: AnyFormApi

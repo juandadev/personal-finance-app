@@ -67,7 +67,8 @@ const creditCardFormSchema = z
     nickname: requiredStringSchema("Enter a card nickname.", 40),
     issuer: requiredStringSchema("Enter the issuer.", 40),
     network: z.enum(["Visa", "Master Card", "American Express"], {
-      required_error: "Choose a card network.",
+      error: ({ input }) =>
+        input === undefined ? "Choose a card network." : undefined,
     }),
     lastFour: z.string().regex(/^\d{4}$/, "Enter exactly the last 4 digits."),
     expirationMonth: z.coerce.number().int().min(1).max(12),

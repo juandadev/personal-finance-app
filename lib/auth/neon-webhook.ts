@@ -88,7 +88,7 @@ export const neonBeforeCreatePayloadSchema = z
         auth_provider: authProviderSchema,
         ip_address: z.string().min(1),
         user_agent: z.string(),
-        signup_metadata: z.record(z.unknown()).optional(),
+        signup_metadata: z.record(z.string(), z.unknown()).optional(),
       })
       .strict(),
   })

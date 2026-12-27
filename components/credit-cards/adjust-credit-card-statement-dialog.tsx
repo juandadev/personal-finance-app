@@ -123,21 +123,18 @@ export function AdjustCreditCardStatementDialog({
     setBaselineCents(nextStatement ? toCents(nextStatement.totalAmount) : null)
   }, [localToday, open, statement, unpaidStatements])
 
-  useEffect(() => {
-    if (!open || baselineCents === null || serverTotalCents !== null) {
-      return
-    }
-
-    if (liveTotalCents === baselineCents) {
-      return
-    }
-
+  if (
+    open &&
+    baselineCents !== null &&
+    serverTotalCents === null &&
+    liveTotalCents !== baselineCents
+  ) {
     setBaselineCents(liveTotalCents)
     setBankAmount("")
     setStatusMessage(
       "This statement changed. Review the new amount and enter what the bank wants again.",
     )
-  }, [baselineCents, liveTotalCents, open, serverTotalCents])
+  }
 
   if (!canAdjust) {
     return null

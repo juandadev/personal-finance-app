@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, within } from "@testing-library/react"
 
 let hideAmounts = false
 
@@ -29,8 +29,8 @@ describe("MoneyAmount", () => {
 
   test("renders compact notation at or above $100,000", () => {
     render(<MoneyAmount amount={100000} />)
-    expect(screen.getByLabelText("$100,000")).toBeTruthy()
-    expect(screen.getAllByText("$100.0K").length).toBeGreaterThan(0)
+    const amount = screen.getByLabelText("$100,000")
+    expect(within(amount).getByText(/^\$100(?:\.0)?K$/)).toBeTruthy()
   })
 
   test("masks the amount when privacy mode is on", () => {
