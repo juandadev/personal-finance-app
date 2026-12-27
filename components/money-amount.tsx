@@ -11,9 +11,54 @@ import {
 import type { CurrencyCode } from "@/lib/finance/types"
 import { getHiddenAmountAriaLabel } from "@/lib/finance/ui-preferences"
 import { cn } from "@/lib/utils"
+import { numbers, type TorphPlugin } from "torph"
 import { TextMorph } from "torph/react"
 
 const COMPACT_THRESHOLD = 100_000
+const AMOUNT_MORPH_PLUGINS: TorphPlugin[] = [
+  {
+    name: "money-prefix",
+    kinds: {
+      digit: {
+        ...numbers().kinds.digit,
+        exit(_box, { animate, mover, line, duration, ease }) {
+          return [
+            animate(
+              mover,
+              { transform: `translateY(${-line.clear}px)`, offset: 1 },
+              { duration, easing: ease, fill: "both" },
+            ),
+            animate(
+              mover,
+              { opacity: 0, offset: 1 },
+              { duration: duration * 0.45, easing: "linear", fill: "both" },
+            ),
+          ]
+        },
+      },
+    },
+    whole(value, { previous, id }) {
+      const characters = Array.from(value)
+      let prefixLength = 0
+
+      while (
+        prefixLength < characters.length &&
+        characters[prefixLength] === previous[prefixLength]?.string
+      ) {
+        prefixLength++
+      }
+
+      return [
+        ...previous.slice(0, prefixLength),
+        ...characters.slice(prefixLength).map((character) => ({
+          id: id(),
+          string: character,
+          kind: "digit",
+        })),
+      ]
+    },
+  },
+]
 
 interface MoneyAmountProps {
   amount: number
@@ -99,7 +144,9 @@ export function MoneyAmount({
         onPointerLeave={() => setIsRevealed(false)}
         tabIndex={0}
       >
-        <TextMorph>{isRevealed ? fullAmount : restingAmount}</TextMorph>
+        <TextMorph plugins={AMOUNT_MORPH_PLUGINS}>
+          {isRevealed ? fullAmount : restingAmount}
+        </TextMorph>
       </span>
     </PrivacyValue>
   )

@@ -34,13 +34,13 @@ export function PotsCard() {
         <div className="mt-5 flex flex-col items-center gap-5 self-stretch md:flex-row">
           <div className="bg-background flex w-full items-center gap-4 rounded-lg p-4 md:max-w-61.75">
             <TipJarIcon
-              className="text-accent size-10"
+              className="text-accent size-10 shrink-0"
               aria-hidden
               weight="light"
             />
             <div>
               <p className="text-muted-foreground text-sm">Total Saved</p>
-              <p className="mt-1 text-3xl font-bold tracking-tight">
+              <p className="bg-background z-1 mt-1 rounded-md pr-1 text-3xl font-bold tracking-tight">
                 <MoneyAmount amount={totalSaved} />
               </p>
             </div>
