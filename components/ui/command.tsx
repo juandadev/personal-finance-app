@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
 
 function Command({
   className,
@@ -62,8 +63,22 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  variant = "default",
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  variant?: "default" | "search"
+}) {
+  if (variant === "search") {
+    return (
+      <div data-slot="command-input-wrapper" className="relative">
+        <CommandPrimitive.Input {...props} asChild>
+          <Input data-slot="command-input" className={className} />
+        </CommandPrimitive.Input>
+        <MagnifyingGlassIcon weight="light" aria-hidden />
+      </div>
+    )
+  }
+
   return (
     <div
       data-slot="command-input-wrapper"

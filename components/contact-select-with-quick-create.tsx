@@ -157,6 +157,7 @@ export function ContactSelectWithQuickCreate({
         }}
         options={contactOptions}
         placeholder={placeholder}
+        searchPlaceholder="Search contacts"
         renderOption={(option) => <ContactSelectOptionLabel option={option} />}
         createItem={{
           value: createContactValue,

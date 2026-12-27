@@ -94,7 +94,7 @@ async function openQuickCreate(user: ReturnType<typeof userEvent.setup>) {
   act(() => trigger.focus())
   await user.keyboard("{ArrowDown}")
   await screen.findByRole("option", { name: "Add a new contact" })
-  await user.keyboard("{End}{Enter}")
+  await user.keyboard("{Home}{Enter}")
   const name = await screen.findByRole("textbox", { name: "Name" })
   await waitFor(() => expect(document.activeElement).toBe(name))
   return name
@@ -109,6 +109,54 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe("contact quick create keyboard flow", () => {
+  test("filters contact names by substring and keeps quick create first", async () => {
+    financeState.counterparties = [
+      existingContact,
+      { ...existingContact, id: "cafe", display_name: "Corner Café" },
+    ]
+    const user = userEvent.setup()
+    render(<ContactForm />)
+    const trigger = screen.getByRole("combobox", { name: "Contact" })
+    await user.click(trigger)
+
+    const search = screen.getByRole("combobox", { name: "Search contacts" })
+    const create = screen.getByRole("option", { name: "Add a new contact" })
+    expect(document.activeElement).toBe(search)
+    expect(screen.getAllByRole("option")[0]).toBe(create)
+    await user.keyboard("CAFE")
+    expect(
+      screen.queryByRole("option", { name: "Existing Contact" }),
+    ).toBeNull()
+    const match = screen.getByRole("option", { name: "Corner Café" })
+    expect(screen.getAllByRole("option")).toEqual([create, match])
+    expect(screen.getByTestId("selected-contact").textContent).toBe(
+      existingContact.id,
+    )
+
+    await user.keyboard("{End}")
+    expect(search.getAttribute("aria-activedescendant")).toBe(match.id)
+    await user.keyboard("{Enter}")
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+    expect(screen.getByTestId("selected-contact").textContent).toBe("cafe")
+
+    await user.keyboard("{ArrowUp}")
+    expect(
+      (
+        screen.getByRole("combobox", {
+          name: "Search contacts",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("")
+    await user.keyboard("no match")
+    expect(screen.getByText("No matching options.").getAttribute("role")).toBe(
+      "status",
+    )
+    expect(screen.getAllByRole("option")).toHaveLength(1)
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+    expect(screen.getByTestId("selected-contact").textContent).toBe("cafe")
+  })
+
   test("the shared dropdown still supports category creation and reopening after cancel", async () => {
     const user = userEvent.setup()
     render(<AddTransactionDialog open />)
@@ -217,7 +265,7 @@ describe("contact quick create keyboard flow", () => {
       view.rerender(<ContactForm initialValue={initialValue} />)
       expect(trigger.textContent).toContain("New Contact")
       act(() => trigger.focus())
-      await user.keyboard("{ArrowDown}{Home}{Enter}")
+      await user.keyboard("{ArrowDown}{Home}{ArrowDown}{Enter}")
       await waitFor(() =>
         expect(trigger.textContent).toContain("Existing Contact"),
       )
