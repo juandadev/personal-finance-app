@@ -122,3 +122,12 @@
     @apply bg-accent/50 hover:bg-accent/30 rounded-full;
   }
 }
+
+/* Keep this outside Tailwind's layers so compact field styles cannot trigger iOS focus zoom. */
+@media (any-pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
+}
